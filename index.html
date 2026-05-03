@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一周年快乐</title>
+  <style>
+    :root {
+      --pink-bg: #ffd6e0;
+      --blue-bg: #dceeff;
+      --pink-note: #ffe6ee;
+      --main-pink: #ffb2c6;
+      --main-blue: #78bff2;
+      --font-main: "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      --note-shadow: 2px 8px 24px 0px #fdbaca55, 0 2.5px 8px 0px #ffd6e0bb;
+      --note-edge: #f288b6;
+      --note-delete: #ee5050;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg,var(--pink-bg) 0%, var(--blue-bg) 100%);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    /* 登录界面 */
+    .login-wrapper {
+      min-height: 100vh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg,var(--pink-bg) 0%, var(--blue-bg) 100%);
+      position: fixed;
+      top: 0; left: 0; z-index: 99;
+    }
+    .login-box {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 12px 38px #ffd6e0bb, 0 4px 16px #dceeff96;
+      padding: 48px 56px 42px 56px;
+      min-width: 330px;
+      max-width: 97vw;
+      text-align: center;
+      position: relative;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    .login-box h2 {
+      color: var(--main-pink);
+      font-size: 2.2rem;
+      margin-bottom: 30px;
+      letter-spacing: 2.5px;
+      font-weight: 600;
+    }
+    .login-label {
+      display: block;
+      color: #888;
+      font-size: 1.15rem;
+      margin-bottom: 13px;
+      margin-top: 10px;
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+    .login-input {
+      width: 180px;
+      font-size: 1.13rem;
+      padding: 11px 18px;
+      border-radius: 13px;
+      border: 2px solid var(--main-blue);
+      margin-bottom: 20px;
+      background: #fafdff;
+      outline: none;
+      transition: border 0.16s;
+      letter-spacing: 1.7px;
+    }
+    .login-input:focus {
+      border: 2.5px solid var(--main-pink);
+    }
+    .login-btn {
+      background: linear-gradient(90deg,var(--main-blue) 90%,var(--main-pink) 100%);
+      color: #fff;
+      border: none; border-radius: 13px;
+      padding: 11px 56px;
+      font-size: 1.30rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 12px #dceeff46;
+      letter-spacing: 2.5px;
+      outline: none;
+      transition: box-shadow 0.14s;
+    }
+    .login-btn:active{box-shadow:0 0 0 0}
+    .login-err {
+      color: #ed386b;
+      font-size: 1.14rem;
+      margin-top: 18px;
+      min-height: 27px;
+      transition: all 0.2s;
+      letter-spacing: .4px;
+      font-weight: bold;
+    }
+    @media (max-width: 520px) {
+      .login-box {
+        min-width: 90vw;
+        padding: 18vw 3vw;
+      }
+      .login-box h2 {font-size:1.3rem;}
+      .login-btn {font-size:1.02rem;padding:9px 9vw;}
+      .login-input {font-size:1rem;padding:8px 8vw;}
+      .login-label{font-size:1rem;}
+    }
+    /* 主体内容样式与前述一致 */
+    .falling-hearts { position: fixed; pointer-events: none; z-index: 10; width: 100vw; height: 100vh; left:0;top:0;}
+    .falling-hearts span {
+      position: absolute; width: 16px; height: 16px;
+      background: var(--main-pink); border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%;
+      transform: rotate(-45deg); animation: fall 7s linear infinite; opacity: 0.5;
+    }
+    .falling-hearts span.b {background:var(--main-blue); opacity: 0.43;}
+    .falling-hearts span:after {
+      content: ''; position: absolute; left: 7px;
+      width: 16px; height: 16px; background: inherit;
+      border-radius: 50% 50% 50% 50% / 46% 46% 54% 54%;
+      top: 0; opacity: inherit;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(25deg);
+        opacity: 0.18;
+      }
+    }
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px 0 #e0e7ff44, 0 2px 6px 0 #f288b611;
+      padding: 36px 20px 20px 20px;
+      max-width: 410px;
+      width: 97vw;
+      text-align: center;
+      position: relative;
+      margin: 54px auto 0 auto;
+    }
+    .heart {
+      width: 65px; height: 58px; background: none;
+      position: absolute; left: 50%; top: -40px; transform: translateX(-50%);
+      z-index: 1; animation: heartBeat 1.6s infinite;
+    }
+    .heart:before, .heart:after {
+      content: ""; position: absolute; top: 0;
+      width: 32px; height: 52px; border-radius: 32px 32px 0 0;
+      background: var(--main-pink); opacity: 0.89;
+    }
+    .heart:before { left: 0;}
+    .heart:after { left: 32px; background: var(--main-blue); opacity: 0.69; }
+    @keyframes heartBeat {
+      0%,100% { transform: translateX(-50%) scale(1);}
+      30% {transform:translateX(-50%) scale(1.07);}
+      60% {transform:translateX(-50%) scale(0.95);}
+    }
+    h1 {
+      color: var(--main-pink); font-size: 2.1rem; font-weight: 600;
+      margin: 32px 0 10px 0; letter-spacing: 1.5px;
+    }
+    .date {
+      color: var(--main-blue); font-size: 1.08rem; margin-bottom: 22px; font-weight: 500;
+    }
+    .wish {
+      font-size: 1.1rem; color: #444; margin-bottom: 22px; font-weight: 500; line-height: 1.7;
+    }
+    .footer { color: #b9b9b9; font-size: .96rem; margin-top: 22px;}
+
+    /* 留言区 */
+    .msg-section {
+      text-align: left; margin: 12px 0 0 0;
+    }
+    .msg-title {
+      color: #7c95b9;
+      font-size: 1.08rem;
+      margin: 16px 0 10px 0;
+      border-left: 4px solid var(--main-blue);
+      padding-left: 8px;
+      font-weight: 500;
+      letter-spacing: .5px;
+    }
+    .msg-wall {
+      display: flex; flex-wrap: wrap; gap: 18px 11px;
+      min-height: 75px;
+      margin-bottom: 13px;
+      padding: 6px 3px 3px 0;
+      max-height: 340px;
+      overflow-y: auto;
+      justify-content: flex-start;
+    }
+    .note {
+      background: var(--pink-note);
+      border: 2px solid var(--note-edge);
+      min-width: 124px; max-width: 196px;
+      padding: 14px 9px 11px 13px;
+      border-radius: 13px 20px 15px 13px / 17px 18px 23px 13px;
+      box-shadow: var(--note-shadow);
+      position: relative;
+      font-size: 1.03rem;
+      line-height: 1.5;
+      word-break: break-all;
+      margin-top: 0;
+      margin-bottom: 0;
+      animation: noteIn 0.5s;
+      transition: box-shadow 0.22s;
+      color: #703a4d;
+      font-family: var(--font-main);
+      user-select: text;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+    /* 旋转风格分层 */
+    .note.t0  { transform: rotate(-5deg);}
+    .note.t1  { transform: rotate(3deg);}
+    .note.t2  { transform: rotate(6deg);}
+    .note.t3  { transform: rotate(-3deg);}
+    .note.t4  { transform: rotate(2deg);}
+    .note.t5  { transform: rotate(-2deg);}
+    .note.t6  { transform: rotate(-7deg);}
+    .note.t7  { transform: rotate(7deg);}
+    .note.t8  { transform: rotate(1deg);}
+    .note.t9  { transform: rotate(-1deg);}
+    .note .del {
+      position: absolute; top: 5px; right: 9px;
+      border: none;
+      background: none;
+      color: var(--note-delete);
+      font-size: 1.18em;
+      cursor: pointer;
+      font-weight: bold;
+      z-index: 2;
+      opacity:.91;
+      outline: none;
+      transition: opacity 0.13s;
+    }
+    .note .del:hover{opacity:1;}
+    .note .author {
+      font-size: 1em;
+      color: #7c6692;
+      font-weight: 500;
+      letter-spacing: .02em;
+      margin-bottom: 3px;
+      margin-left: 2px;
+      display: inline-block;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .note .txt {margin-top:2px;margin-left:2px;white-space:pre-line;}
+    .note .note-time {
+      font-size: .73em;
+      color: #b0819b;
+      text-align: right;
+      margin-top: 6px;
+      margin-left: auto;
+    }
+    .note-img {
+      width: 100%;
+      border-radius: 8px;
+      margin: 5px 0 4px 0;
+      background: #f3f3fb;
+      object-fit: cover;
+      max-height: 110px;
+      min-height: 54px;
+      display: block;
+      box-shadow: 0 1px 6px #eaeaff92;
+    }
+    @keyframes noteIn {
+      0% {transform:translateY(70px) scale(.89) rotate(-3deg);opacity: 0;}
+      100% {}
+    }
+    /* 留言提交表单 */
+    .msg-form {
+      background: #f6faff;
+      border-radius: 13px;
+      padding: 13px 10px 14px 10px;
+      margin-top: 11px;
+      display: flex; flex-direction: column; gap: 7px;
+      box-shadow: 0 1.5px 7px 0px #ffd6e041;
+    }
+    .msg-form-row{
+      display: flex; gap:8px; align-items: center;
+      margin-bottom: 4px;
+    }
+    .msg-textarea{
+      border: 1.5px solid var(--main-blue);
+      border-radius: 11px;
+      min-height: 65px;
+      padding: 8px 14px;
+      font-size: 1.09rem;
+      background: #fcfbff;
+      outline: none;
+      flex: 1 1 auto;
+      width: 100%;
+      transition: border 0.18s;
+      resize: vertical;
+      margin-bottom: 2px;
+    }
+    .msg-textarea:focus {border-color: var(--main-pink);}
+    .nick-select {
+      border: 1.5px solid var(--main-blue);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 1.04rem;
+      background: #fcfbff;
+      outline: none;
+      transition: border 0.18s;
+      max-width: 68px;
+      margin-right: 7px;
+      font-family: var(--font-main);
+    }
+    .nick-select:focus {border-color: var(--main-pink);}
+    .msg-btn {
+      background: linear-gradient(90deg,var(--main-blue) 90%,var(--main-pink) 100%);
+      color: #fff;
+      border: none; border-radius: 11px;
+      padding: 0 20px; font-size: 1.07rem;
+      cursor: pointer; font-weight: 500;
+      margin-left: 7px;
+      height: 37px;
+      box-shadow: 0 1px 4px 0px #dceeff44;
+      outline: none;
+      align-self:flex-end;
+      transition: box-shadow 0.18s;
+      min-width: 70px;
+    }
+    .msg-btn:active {box-shadow:0 0 0 0}
+    .file-label {
+      color: var(--main-pink);
+      font-size: .99em;
+      line-height: 1;
+      margin-left:6px;
+      cursor: pointer;
+      transition: color 0.13s;
+    }
+    .file-label:active{color:var(--main-blue);}
+    .form-file {
+      display:none;
+    }
+    .chosen-file {
+      font-size: .94em;
+      color: #9698c2;
+      display: inline-block;
+      max-width: 110px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+    @media (max-width: 520px) {
+      .container{padding:13px 2vw 14px 2vw;}
+      .msg-section{font-size:.95rem;}
+      .note{font-size:.98rem;max-width:92vw;min-width:67px;}
+      .msg-wall{max-height:175px;gap:12px 7px;}
+      .heart{width:39px;height:34px;top:-25px;}
+      h1{font-size:1.21rem;}
+      .wish{font-size:.95rem;}
+      .msg-form{padding:7px 2vw 8px 2vw;}
+      .msg-btn{padding:0 13px;height:32px;min-width: 54px;}
+      .note-img{max-height:61vw;}
+    }
+  </style>
+</head>
+<body>
+  <!-- 登录界面 -->
+  <div class="login-wrapper" id="login-wrapper">
+    <form class="login-box" id="login-form" autocomplete="off">
+      <h2>登录 · 便利贴墙</h2>
+      <label class="login-label" for="lg-user">用户名</label>
+      <input type="text" id="lg-user" class="login-input" maxlength="8" placeholder="mxy 或 lyh" autocomplete="username" required>
+      <label class="login-label" for="lg-pwd">密码</label>
+      <input type="password" id="lg-pwd" class="login-input" maxlength="12" placeholder="请输入密码" autocomplete="current-password" required>
+      <button class="login-btn" type="submit">登录</button>
+      <div class="login-err" id="login-err"></div>
+    </form>
+  </div>
+  <!-- 飘落爱心 -->
+  <div class="falling-hearts"></div>
+  <!-- 主内容 -->
+  <div class="container" style="display:none" id="main-content">
+    <div class="heart"></div>
+    <h1>一周年快乐！</h1>
+    <div class="date">
+      2025.4.23 — 2026.4.23
+    </div>
+    <div class="wish">
+      愿往后岁月，与你常伴相依，<br>
+      一周年，许下更多共同的幸福。
+    </div>
+    <!-- 粉色便利贴留言墙 -->
+    <div class="msg-section">
+      <div class="msg-title">📝 粉色便利贴墙</div>
+      <div class="msg-wall" id="msg-wall"></div>
+      <form class="msg-form" id="msg-form" autocomplete="off">
+        <div class="msg-form-row">
+          <select class="nick-select" id="nick-select">
+            <option value="m">m</option>
+            <option value="l">l</option>
+          </select>
+          <textarea class="msg-textarea" id="msg-input" rows="3" maxlength="120" placeholder="写下你的祝福或心里话,也可以只上传照片..." ></textarea>
+        </div>
+        <div class="msg-form-row">
+          <label class="file-label" for="msg-file">📷上传照片</label>
+          <input type="file" accept="image/*" id="msg-file" class="form-file">
+          <span class="chosen-file" id="chosen-file"></span>
+          <button type="submit" class="msg-btn">发布</button>
+        </div>
+      </form>
+    </div>
+    <div class="footer">
+      ♥ 愿你们始终如初，携手共赴未来 ♥
+    </div>
+  </div>
+  <script>
+    // 飘落的爱心
+    const fallingHearts = document.querySelector('.falling-hearts');
+    function createHeart() {
+      const heart = document.createElement('span');
+      if (Math.random() > 0.5) heart.classList.add('b');
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.top = -18 + 'px';
+      heart.style.animationDuration = 5 + Math.random() * 3 + 's';
+      heart.style.transform += ` scale(${0.8 + Math.random() * 1.1})`;
+      fallingHearts.appendChild(heart);
+      setTimeout(() => { heart.remove() }, 7500);
+    }
+    setInterval(createHeart, 420);
+
+    // 登录逻辑
+    const loginForm = document.getElementById('login-form');
+    const loginErr = document.getElementById('login-err');
+    const loginWrapper = document.getElementById('login-wrapper');
+    const mainContent = document.getElementById('main-content');
+    loginForm.onsubmit = function(e){
+      e.preventDefault();
+      const user = document.getElementById('lg-user').value.trim().toLowerCase();
+      const pwd = document.getElementById('lg-pwd').value;
+      if((user === "mxy" || user === "lyh") && pwd==="131010"){
+        loginErr.textContent = '';
+        loginWrapper.style.display = "none";
+        mainContent.style.display = "";
+        setTimeout(()=>{document.getElementById('msg-input').focus()},320);
+      }else{
+        loginErr.textContent = "用户名或密码错误";
+      }
+    };
+
+    // 便利贴墙
+    const wallEl = document.getElementById('msg-wall');
+    const msgForm = document.getElementById('msg-form');
+    const msgInput = document.getElementById('msg-input');
+    const nickSelect = document.getElementById('nick-select');
+    const fileInput = document.getElementById('msg-file');
+    const chosenFile = document.getElementById('chosen-file');
+    let notes = [];
+    function getNoteClass(i){ return 'note t'+(i%10); }
+    function renderWall() {
+      wallEl.innerHTML = '';
+      notes.forEach((note, idx)=>{
+        const div = document.createElement('div');
+        div.className = getNoteClass(idx);
+        div.classList.add('note');
+        // 删除按钮
+        const del = document.createElement('button');
+        del.className = 'del'; del.innerHTML = '×';
+        del.title = '删除';
+        del.onclick = () => { 
+          if(confirm('确定要删除这条便利贴吗？')){ 
+            notes.splice(idx,1);renderWall();
+          }
+        };
+        div.appendChild(del);
+
+        if(note.img){
+          const img = document.createElement('img');
+          img.className = 'note-img';
+          img.src = note.img;
+          img.alt = note.nick + '的便利贴';
+          div.appendChild(img);
+        }
+        const author = document.createElement('span');
+        author.className = 'author';
+        author.textContent = (note.nick==="m" ? "m" : "l");
+        div.appendChild(author);
+        // 留言正文
+        if(note.msg){
+          const txt = document.createElement('span');
+          txt.className = 'txt';
+          txt.innerHTML = note.msg;
+          div.appendChild(txt);
+        }
+        // 时间
+        const stm = document.createElement('span');
+        stm.className = 'note-time';
+        stm.textContent = note.time;
+        div.appendChild(stm);
+
+        wallEl.appendChild(div);
+      });
+      wallEl.scrollTop = wallEl.scrollHeight;
+    }
+    // 图片裁缩最大
+    function readImgFile(file, cb){
+      const reader = new FileReader();
+      reader.onload = function(e){
+        // 压缩图片
+        const img = new window.Image();
+        img.onload = function(){
+          let w = img.width, h = img.height;
+          const maxW = 220, maxH = 110;
+          if (w > maxW || h > maxH){
+            const ratio = Math.min(maxW/w,maxH/h);
+            w = Math.round(w*ratio); h = Math.round(h*ratio);
+          }
+          const canv = document.createElement('canvas');
+          canv.width = w || 70;
+          canv.height = h || 56;
+          const ctx = canv.getContext('2d');
+          ctx.drawImage(img,0,0,w,h);
+          cb(canv.toDataURL('image/jpeg',0.88));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    // 选图片后
+    fileInput.onchange = function(){
+      chosenFile.textContent = fileInput.files[0] ? fileInput.files[0].name : '';
+    };
+    // 粘贴时支持图片贴进来
+    msgInput.onpaste = function(e){
+      let items = (e.clipboardData || window.clipboardData).items;
+      if (!items) return;
+      for(let i=0;i<items.length;i++){
+        let item = items[i];
+        if(item.kind==="file" && item.type.startsWith("image/")){
+          if(confirm("检测到图片粘贴，作为便利贴上传吗？")){
+            readImgFile(item.getAsFile(),(imgurl)=>{
+              fileInput.value = '';
+              chosenFile.textContent = '粘贴图片.png';
+              // 新便利贴为空留言提交，插图片
+              submitNote(imgurl);
+            });
+            e.preventDefault();
+            break;
+          }
+        }
+      }
+    }
+    function submitNote(onlyImg){
+      const nick = nickSelect.value;
+      const txt = msgInput.value.trim();
+      const safeTxt = txt ? txt.replace(/[<>&]/g, s=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[s])) : '';
+      const now = new Date();
+      const time =
+        (now.getMonth()+1) + "/" + now.getDate() + " " +
+        now.getHours().toString().padStart(2,'0') + ":" +
+        now.getMinutes().toString().padStart(2,'0');
+      notes.push({nick, msg: safeTxt, time, img: onlyImg});
+      if(notes.length > 36) notes.shift();
+      renderWall();
+      msgInput.value = '';
+      fileInput.value = '';
+      chosenFile.textContent = '';
+    }
+    // 普通表单提交
+    msgForm.onsubmit = function(e){
+      e.preventDefault();
+      const nick = nickSelect.value;
+      const txt = msgInput.value.trim();
+      const file = fileInput.files[0];
+      if(txt==='' && !file){
+        alert('请输入留言或上传一张照片哦~');
+        return;
+      }
+      // 拍照上传图片
+      if(file && file.type.startsWith('image/')){
+        readImgFile(file,function(imgurl){
+          submitNote(imgurl);
+        });
+      }else{
+        submitNote();
+      }
+    };
+    // 默认一条
+    notes.push({
+      nick: "m",
+      msg: "在这里留下你们的祝福或甜蜜合影吧~\n\n（小提示：长文本自动换行，单条便利贴过多会替换最早的）",
+      time: '🌸'
+    });
+    renderWall();
+  </script>
+</body>
+</html>
